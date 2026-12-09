@@ -1,0 +1,3482 @@
+.callout-composer-modal {
+  width: min(1080px, 92vw);
+  max-width: 92vw;
+  height: min(900px, calc(100dvh - 48px));
+  max-height: calc(100dvh - 48px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  --cl-chevron-bg: #333333;
+  --cl-chevron-bg-hover: #3d3d3d;
+  --cl-search-bg-base: var(--background-primary);
+  --cl-search-tint-mix: 14%;
+  --cl-search-tint-strong-mix: 24%;
+  --cl-search-term-mix: 36%;
+  --cl-multi-bg: color-mix(in srgb, black 10%, var(--background-secondary));
+  --cl-tree-toolbar-bg: color-mix(in srgb, var(--background-secondary) 92%, black 8%);
+  --cl-content-toolbar-idle-bg: color-mix(in srgb, var(--background-secondary) 94%, black 6%);
+  --cl-toolbar-divider: var(--background-modifier-border);
+}
+
+.theme-light .callout-composer-modal {
+  --cl-chevron-bg: var(--background-primary-alt);
+  --cl-chevron-bg-hover: var(--background-modifier-hover);
+  --cl-search-bg-base: color-mix(in srgb, black 5%, var(--background-primary));
+  --cl-search-tint-mix: 9%;
+  --cl-search-tint-strong-mix: 16%;
+  --cl-search-term-mix: 28%;
+  --cl-multi-bg: color-mix(in srgb, black 5%, var(--background-secondary));
+  --cl-tree-toolbar-bg: color-mix(in srgb, var(--background-secondary) 94%, var(--text-muted) 6%);
+  --cl-content-toolbar-idle-bg: color-mix(in srgb, var(--background-secondary) 97%, var(--text-muted) 3%);
+  --cl-toolbar-divider: var(--background-modifier-border);
+}
+
+.callout-composer-modal .modal-title {
+  display: none;
+}
+
+.callout-composer-modal .modal-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-l, 12px);
+}
+
+.callout-composer-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: var(--radius-l, 12px);
+}
+
+.cl-shell {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-l, 12px);
+  color: var(--text-normal);
+  background: var(--background-primary);
+}
+
+.cl-toolbar {
+  flex: 0 0 auto;
+  padding: 15px 24px 13px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.cl-heading-title {
+  font-size: 1.15rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.cl-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.95fr) minmax(380px, 1.25fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cl-tree-panel,
+.cl-detail-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cl-tree-panel {
+  border-right: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.cl-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.cl-count {
+  color: var(--text-faint);
+  font-size: 0.78rem;
+  font-weight: 550;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The two toolbars above the tree and the inline search are three distinct
+   blocks. They differ by background and divider; the contextual content
+   toolbar stays visible as an idle strip when no content block is selected,
+   so it cannot blend into the search row. */
+.cl-tree-toolbar,
+.cl-content-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.cl-tree-toolbar::-webkit-scrollbar,
+.cl-content-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.cl-tree-toolbar {
+  flex: 0 0 46px;
+  height: 46px;
+  gap: 5px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--cl-toolbar-divider);
+  background: var(--cl-tree-toolbar-bg);
+}
+
+.cl-tree-toolbar .cl-icon-action {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+
+.cl-tree-toolbar .cl-icon-action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Shared badge for the editable object indicated by the active toolbar.
+   The same style is used for callouts and for content blocks. */
+.cl-object-badge {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  display: inline-flex;
+  height: 22px;
+  min-width: 22px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  color: var(--interactive-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Contextual toolbar for the currently selected CONTENT block.
+   Its height is ALWAYS reserved: showing/hiding it must not resize the tree
+   viewport, otherwise selecting a block looks like the scroll area jumps. */
+.cl-content-toolbar {
+  flex: 0 0 36px;
+  height: 36px;
+  gap: 2px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--cl-toolbar-divider);
+  background: var(--cl-content-toolbar-idle-bg);
+  box-shadow: inset 0 1px 0 var(--cl-toolbar-divider);
+}
+.cl-content-toolbar.is-visible {
+  background: var(--cl-content-toolbar-idle-bg);
+}
+.cl-content-toolbar-label {
+  flex: 0 0 auto;
+  margin-right: 3px;
+  color: var(--interactive-accent);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.cl-content-toolbar .cl-icon-action {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+.cl-content-toolbar .cl-icon-action:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.cl-tree-search {
+  display: flex;
+  flex: 0 0 38px;
+  height: 38px;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--cl-toolbar-divider);
+  background: var(--background-primary-alt);
+}
+
+.cl-tree-search-icon {
+  display: inline-flex;
+  flex: 0 0 16px;
+  color: var(--text-muted);
+}
+
+.cl-tree-search-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Toolbar keeps its 38px height; the input is inset vertically so it does
+   not touch the badge toolbar above or the callout tree below. */
+.cl-tree-search .cl-tree-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 26px;
+  height: 26px;
+  padding: 3px 7px;
+  font-size: var(--font-ui-small, 0.82rem);
+}
+
+.cl-tree-search-count {
+  flex: 0 0 auto;
+  min-width: 48px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cl-tree-search .cl-icon-action {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+
+.cl-draft-banner {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary-alt));
+  color: var(--text-normal);
+}
+
+.cl-draft-banner.is-stale {
+  background: color-mix(in srgb, var(--text-warning, var(--text-muted)) 14%, var(--background-primary-alt));
+}
+
+.cl-draft-banner-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--font-ui-smaller, 0.75rem);
+  line-height: 1.35;
+}
+
+.cl-draft-banner .cl-small-button {
+  flex: 0 0 auto;
+  min-height: 24px;
+}
+
+.cl-draft-banner .cl-icon-action {
+  width: 24px;
+  height: 24px;
+}
+
+.cl-icon-action {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.cl-icon-action:hover:not(:disabled) {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.cl-icon-action.is-danger:hover:not(:disabled) {
+  color: var(--text-error);
+}
+
+.cl-icon-action svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cl-tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 10px 18px;
+}
+
+.cl-tree-row {
+  position: relative;
+  min-width: calc(300px + var(--cl-depth) * 18px);
+  display: flex;
+  align-items: center;
+  margin: 0 0 7px calc(var(--cl-depth) * 18px);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 4px solid var(--cl-type-color, var(--interactive-accent));
+  border-radius: 9px;
+  background: var(--background-primary);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.cl-tree-row.is-selected {
+  border-color: var(--cl-type-color, var(--interactive-accent));
+  border-left-width: 4px;
+  background: var(--background-primary-alt);
+}
+
+/* Ctrl/Cmd+click group selection. Kept visually distinct from the single
+   active row, which still follows the last click. */
+.cl-tree-row.is-multi-selected {
+  border-color: var(--interactive-accent);
+  background: var(--cl-multi-bg, var(--background-primary-alt));
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+
+/* Focus mode: when a content block is selected, every OTHER callout dims
+   slightly. The selected callout keeps its own type colour and remains fully
+   visible together with its content strip. */
+.cl-tree.is-content-focus .cl-tree-row {
+  transition: opacity 140ms ease;
+}
+.cl-tree.is-content-focus .cl-tree-row:not(.is-content-active) {
+  opacity: 0.42;
+}
+.cl-tree.is-content-focus .cl-tree-row.is-content-active,
+.cl-tree.is-content-focus .cl-tree-row.is-multi-selected {
+  opacity: 1;
+}
+.cl-tree-row.is-content-active .cl-paragraph-chip.is-active {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+
+.cl-tree-select {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 0 7px 7px 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cl-tree-select:hover {
+  background: var(--background-modifier-hover);
+}
+
+.cl-tree-icon {
+  display: flex;
+  flex: 0 0 19px;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--cl-type-color, var(--interactive-accent)) 80%, var(--text-normal));
+}
+
+.cl-tree-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cl-tree-name {
+  display: block;
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-tree-name.is-placeholder {
+  color: var(--text-faint);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.cl-tree-children {
+  display: contents;
+}
+
+.cl-detail-panel {
+  background: color-mix(in srgb, var(--background-primary) 60%, var(--background-secondary));
+}
+
+.cl-details {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px 28px;
+}
+
+.cl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0 0 16px;
+}
+
+.cl-label {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.cl-input,
+.cl-body-textarea {
+  width: 100%;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary-alt);
+  color: var(--text-normal);
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.cl-input {
+  min-height: 38px;
+  padding: 8px 10px;
+}
+
+.cl-title-input {
+  font-size: 0.92rem;
+}
+
+.cl-input:focus,
+.cl-body-textarea:focus {
+  border-color: var(--interactive-accent);
+  outline: 2px solid color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+  outline-offset: 1px;
+}
+
+.cl-type-current {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--cl-type-color, var(--interactive-accent));
+  border-radius: 8px;
+  background: var(--background-primary-alt);
+  color: var(--text-normal);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cl-type-current:hover {
+  background: var(--background-modifier-hover);
+}
+
+.cl-type-current-icon {
+  display: flex;
+  color: color-mix(in srgb, var(--cl-type-color, var(--interactive-accent)) 80%, var(--text-normal));
+}
+
+.cl-type-current-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cl-type-current-label {
+  flex: 1;
+  font-size: 0.95rem;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-type-current-chevron {
+  display: none;
+}
+
+.cl-meta-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.cl-meta-row .cl-field {
+  margin-bottom: 0;
+}
+
+.cl-type-field {
+  position: relative;
+  min-width: 0;
+}
+
+.cl-type-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  width: max(100%, 320px);
+  max-width: min(460px, calc(100vw - 48px));
+  z-index: 30;
+  padding: 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-secondary);
+  box-shadow: 0 8px 24px var(--background-modifier-box-shadow);
+}
+
+.cl-type-search {
+  margin-bottom: 7px;
+}
+
+.cl-type-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.cl-type-options-floating {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: auto;
+  min-width: 0;
+  max-width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  display: flex;
+  flex-direction: column;
+  z-index: 3000;
+}
+
+.cl-type-options-floating .cl-type-list {
+  flex: 1 1 auto;
+  max-height: min(260px, calc(100vh - 140px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.cl-type-option {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-normal);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cl-type-option:hover,
+.cl-type-option.is-current {
+  border-color: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
+}
+
+.cl-type-option-icon {
+  display: flex;
+  flex: 0 0 17px;
+  color: color-mix(in srgb, var(--cl-type-color, var(--interactive-accent)) 80%, var(--text-normal));
+}
+
+.cl-type-option-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cl-type-option-name {
+  overflow: hidden;
+  font-size: var(--font-ui-small, 0.82rem);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-type-option-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+
+.cl-type-option-row:focus-within {
+  border-color: var(--interactive-accent);
+}
+
+.cl-type-option-row .cl-type-option {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cl-type-favorite {
+  display: inline-flex;
+  flex: 0 0 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  margin-right: 2px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.cl-type-favorite:hover {
+  border-color: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.cl-type-favorite.is-favorite {
+  color: var(--interactive-accent);
+}
+
+.cl-type-favorite svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cl-type-empty {
+  grid-column: 1 / -1;
+  padding: 10px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.cl-fold-field .cl-label {
+  margin-bottom: 6px;
+}
+
+.cl-fold-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.cl-fold-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 7px;
+  background: var(--background-primary-alt);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.cl-fold-button:hover {
+  background: var(--background-modifier-hover);
+}
+
+.cl-fold-button.is-active {
+  border-color: var(--interactive-accent);
+  background: var(--background-modifier-hover);
+  color: var(--interactive-accent);
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+
+.cl-fold-button svg,
+.cl-fold-button svg.svg-icon {
+  flex: 0 0 auto;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  stroke-width: 2.2;
+}
+
+.cl-body-section {
+  margin-top: 22px;
+}
+
+.cl-body-header {
+  margin-bottom: 10px;
+}
+
+.cl-section-title {
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.cl-body-fragment,
+.cl-child-reference {
+  margin: 0 0 11px;
+  padding: 12px 13px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-secondary);
+}
+
+.cl-fragment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.cl-fragment-title {
+  color: color-mix(in srgb, var(--text-normal) 60%, var(--background-secondary));
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.cl-fragment-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.cl-fragment-actions .cl-icon-action {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+}
+
+.cl-fragment-actions .cl-icon-action.is-active {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+  background: var(--background-modifier-hover);
+}
+
+.cl-code-lang-input {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.cl-code-textarea {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  line-height: 1.5;
+  min-height: 120px;
+}
+
+.cl-math-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+/* Icons mode uses compact buttons, so center the row across the full width.
+   The words row stays left-aligned; the quick-symbol row is always centered. */
+.cl-math-toolbar.is-icons,
+.cl-math-toolbar.cl-math-symbols {
+  justify-content: center;
+}
+
+.cl-math-textarea {
+  font-family: var(--font-monospace);
+  min-height: 220px;
+  width: 100%;
+  resize: vertical;
+}
+
+.cl-math-preview {
+  min-height: 72px;
+  padding: 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary);
+}
+
+.cl-math-preview.is-invalid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border-color: var(--background-modifier-border);
+  color: var(--text-normal);
+  text-align: center;
+}
+
+/* One error style for static checks and for MathJax/render failures. */
+.cl-math-invalid-source {
+  width: 100%;
+  color: color-mix(in srgb, var(--text-normal) 80%, transparent);
+  font-family: var(--font-monospace);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cl-math-invalid-part {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-error) 86%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-error) 45%, transparent);
+  color: #fff;
+}
+
+.cl-math-hints {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller, 0.75rem);
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0.88;
+}
+
+.cl-math-modal .cl-math-hints {
+  min-height: 3.1em;
+}
+
+.cl-math-hint + .cl-math-hint {
+  margin-top: 2px;
+}
+
+/* Formula preview inside the content list should match other transparent fragments. */
+.cl-math-preview-in-content .cl-math-preview {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.cl-math-preview-in-content .cl-math-hints:empty {
+  margin-top: 0;
+}
+
+.cl-math-modal {
+  width: min(720px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+}
+
+.cl-math-modal .modal-content {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.cl-math-modal .cl-math-textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.cl-fragment-actions .cl-icon-action svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cl-small-button {
+  display: inline-flex;
+  min-height: 27px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.cl-small-button:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.callout-composer-modal .cl-small-button:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.callout-composer-modal .cl-small-button:focus-visible {
+  outline: 1px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+
+.cl-small-button.cl-small-danger:hover {
+  color: var(--text-error);
+}
+
+.cl-small-button svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Unified toolbar buttons: formula editor and table editor share this look. */
+.cl-small-button.cl-toolbar-button {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 0.7rem;
+  line-height: 1;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.cl-small-button.cl-toolbar-button.is-text {
+  min-width: 80px;
+  justify-content: center;
+}
+
+.cl-small-button.cl-toolbar-button.is-icons {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 6px;
+}
+
+/* Both editor toolbars use the exact same icon-button box. */
+.cl-math-toolbar.is-icons .cl-toolbar-button.is-icons,
+.cl-table-toolbar.is-icons .cl-toolbar-button.is-icons {
+  flex: 0 0 36px;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 6px;
+}
+
+/* Quick symbol row: always compact glyph buttons, independent of the
+   Icons/Words mode that only switches the function row below. */
+.cl-math-symbols .cl-toolbar-button.is-icons {
+  flex: 0 0 32px;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.cl-math-symbol-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-family: "Cambria Math", "STIX Two Math", var(--font-interface);
+  font-size: 1.05rem;
+}
+
+.cl-toolbar-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.cl-toolbar-button.is-danger:hover {
+  color: var(--text-error);
+}
+
+.cl-math-toolbar .cl-toolbar-button:focus,
+.cl-math-toolbar .cl-toolbar-button:focus-visible,
+.cl-table-toolbar .cl-toolbar-button:focus,
+.cl-table-toolbar .cl-toolbar-button:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Paired icons: main glyph = target/action, badge = direction/action. */
+.cl-tool-pair {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.cl-toolbar-button .cl-tool-pair-main svg {
+  width: 20px;
+  height: 20px;
+}
+
+.cl-toolbar-button .cl-tool-pair-badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  padding: 1px;
+  border-radius: 3px;
+  background: var(--background-primary);
+  box-shadow: 0 0 0 1px var(--background-modifier-border);
+  color: var(--text-muted);
+}
+
+.cl-toolbar-button .cl-tool-pair-badge svg {
+  width: 10px;
+  height: 10px;
+}
+
+.cl-tool-pair.is-top .cl-tool-pair-badge {
+  top: -5px;
+  right: -5px;
+}
+
+.cl-tool-pair.is-bottom .cl-tool-pair-badge {
+  bottom: -5px;
+  right: -5px;
+}
+
+.cl-tool-pair.is-left .cl-tool-pair-badge {
+  top: -5px;
+  left: -5px;
+}
+
+.cl-tool-pair.is-right .cl-tool-pair-badge {
+  top: -5px;
+  right: -5px;
+}
+
+.cl-toolbar-button.is-danger .cl-tool-pair-badge {
+  color: var(--text-error);
+}
+
+.cl-body-textarea {
+  display: block;
+  min-height: 110px;
+  padding: 8px 10px;
+  overflow: hidden;
+  resize: none;
+  line-height: 1.55;
+  font-family: var(--font-monospace);
+  font-size: 0.79rem;
+  tab-size: 2;
+}
+
+.cl-markdown-preview {
+  overflow: visible;
+  max-height: none;
+  padding: 2px 3px;
+  font-size: 0.86rem;
+}
+
+.cl-markdown-preview > :first-child {
+  margin-top: 0;
+}
+
+.cl-markdown-preview > :last-child {
+  margin-bottom: 0;
+}
+
+.cl-markdown-preview mark,
+.cl-preview-content mark {
+  padding: 0.08em 0.12em;
+  line-height: 1.65;
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone !important;
+  box-decoration-break: clone !important;
+}
+
+.cl-markdown-preview .callout {
+  margin: 8px 0;
+}
+
+.cl-markdown-preview blockquote {
+  margin: 0.5em 0;
+  padding: 0.1em 0 0.1em 0.9em;
+  border-left: 3px solid var(--blockquote-border-color, var(--interactive-accent));
+  color: var(--text-muted);
+}
+
+/* Obsidian defines --checkbox-size in root ems, but these rendered previews
+   use a smaller font. Scope it locally so the checkbox uses the same metrics
+   as the list text in both the content panel and the final preview. */
+.cl-markdown-preview,
+.cl-preview-content {
+  --checkbox-size: 1em;
+}
+
+/* Keep the guide line and every marker on one axis. These rules must win over
+   Obsidian's native -.8em marker / -.85em guide values and over theme CSS. */
+.cl-markdown-preview.show-indentation-guide li > ul::before,
+.cl-markdown-preview.show-indentation-guide li > ol::before,
+.cl-preview-content.show-indentation-guide li > ul::before,
+.cl-preview-content.show-indentation-guide li > ol::before {
+  inset-inline-start: -0.85em !important;
+}
+
+.cl-markdown-preview .list-bullet,
+.cl-preview-content .list-bullet {
+  margin-inline-start: -0.85em !important;
+}
+
+/* Obsidian's list indentation comes from .markdown-rendered li margins.
+   Do not override ul/ol padding or li margins here. Put the checkbox center
+   on the guide-line axis at every nesting level. */
+.cl-markdown-preview .task-list-item-checkbox,
+.cl-preview-content .task-list-item-checkbox {
+  position: relative;
+  top: 0.16em;
+  margin-inline-end: 0.6em;
+}
+
+.cl-markdown-preview ul > li.task-list-item > .task-list-item-checkbox,
+.cl-markdown-preview ul > li.task-list-item > p > .task-list-item-checkbox,
+.cl-markdown-preview ol > li.task-list-item > .task-list-item-checkbox,
+.cl-markdown-preview ol > li.task-list-item > p > .task-list-item-checkbox,
+.cl-preview-content ul > li.task-list-item > .task-list-item-checkbox,
+.cl-preview-content ul > li.task-list-item > p > .task-list-item-checkbox,
+.cl-preview-content ol > li.task-list-item > .task-list-item-checkbox,
+.cl-preview-content ol > li.task-list-item > p > .task-list-item-checkbox {
+  margin-inline-start: calc(-0.85em - var(--checkbox-size) * 0.5) !important;
+}
+
+.cl-markdown-preview .task-list-item,
+.cl-preview-content .task-list-item {
+  list-style: none;
+}
+
+/* Task checkboxes are display-only in every editor preview: a click would
+   toggle the DOM without writing the new state back to the Markdown source. */
+.cl-markdown-preview .task-list-item input[type="checkbox"],
+.cl-markdown-preview .task-list-item .task-list-item-checkbox {
+  pointer-events: none;
+  cursor: default;
+  /* Disabled form controls must keep the same look as the final preview. */
+  opacity: 1;
+}
+
+/* Preview checkboxes are rendered text, not a form control. They must never
+   pick up the modal focus ring when a toolbar button is pressed. */
+.cl-markdown-preview .task-list-item-checkbox:focus,
+.cl-markdown-preview .task-list-item-checkbox:focus-visible,
+.cl-preview-content .task-list-item-checkbox:focus,
+.cl-preview-content .task-list-item-checkbox:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.cl-preview-content .task-list-item-checkbox,
+.cl-preview-content .task-list-item-checkbox[disabled] {
+  pointer-events: none;
+  cursor: default;
+  opacity: 1;
+}
+
+.cl-comment-preview {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--background-modifier-hover) 60%, transparent);
+}
+
+.cl-comment-preview-text {
+  white-space: pre-wrap;
+  color: color-mix(in srgb, var(--text-muted) 78%, transparent);
+  font-style: italic;
+}
+
+/* Inline comments inside other content blocks use the same comment styling. */
+.cl-inline-comment {
+  opacity: 0.78;
+}
+
+.cl-markdown-preview.is-comment-view {
+  color: color-mix(in srgb, var(--text-normal) 58%, var(--background-primary));
+  opacity: 0.78;
+}
+
+.cl-preview-heading {
+  margin-top: 0.6em;
+  margin-bottom: 0.2em;
+}
+
+.cl-preview-heading-body {
+  /* indentation applied inline */
+}
+
+.cl-markdown-preview.is-comment-view {
+  color: color-mix(in srgb, var(--text-normal) 72%, var(--background-primary));
+}
+
+.cl-markdown-preview.is-comment-view .cm-comment,
+.cl-markdown-preview.is-comment-view .token.comment {
+  color: color-mix(in srgb, var(--text-muted) 85%, var(--text-normal));
+}
+
+.cl-child-reference {
+  border-left: 3px solid var(--cl-type-color, var(--interactive-accent));
+  background: var(--background-primary-alt);
+}
+
+.cl-child-reference-main {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text-normal);
+  text-align: left;
+  cursor: default;
+}
+
+.cl-child-reference-icon {
+  display: flex;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--cl-type-color, var(--interactive-accent)) 80%, var(--text-normal));
+}
+
+.cl-child-reference-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.cl-child-reference-text {
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-child-reference-text.is-placeholder {
+  color: var(--text-faint);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.cl-insert-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cl-empty-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 7px;
+  color: var(--text-faint);
+  font-size: 0.75rem;
+}
+
+.cl-button {
+  min-height: 35px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.cl-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.cl-button-primary {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent, white);
+}
+
+.cl-button-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.cl-button-secondary {
+  border-color: var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+}
+
+.cl-button-secondary:hover:not(:disabled),
+.cl-button-muted:hover:not(:disabled) {
+  background: var(--background-modifier-hover);
+}
+
+.cl-button-muted {
+  border-color: var(--background-modifier-border);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.cl-footer {
+  display: flex;
+  flex: 0 0 auto;
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  position: relative;
+  padding: 12px 18px;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.cl-status {
+  display: none;
+  position: absolute;
+  left: 16px;
+  max-width: 28%;
+  min-width: 0;
+  overflow: hidden;
+  padding: 5px 10px 5px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary-alt);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  opacity: 0;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.cl-status.is-visible {
+  display: block;
+  opacity: 1;
+}
+
+.cl-status.is-leaving {
+  opacity: 0;
+  transform: translateY(2px);
+}
+
+.cl-status.is-error {
+  color: var(--text-error);
+}
+
+.cl-status.is-transient {
+  color: var(--text-normal);
+  border-color: color-mix(in srgb, var(--interactive-accent) 35%, var(--background-modifier-border));
+  background: color-mix(in srgb, var(--interactive-accent) 8%, var(--background-primary-alt));
+}
+
+.cl-status-progress {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--interactive-accent);
+  transform-origin: top;
+  animation-name: cl-status-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes cl-status-countdown {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+
+.cl-footer-actions {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  gap: 8px;
+  margin-inline: auto;
+}
+
+.cl-inline-edit {
+  display: inline-flex;
+  width: var(--clickable-icon-size, 24px);
+  height: var(--clickable-icon-size, 24px);
+  flex: 0 0 var(--clickable-icon-size, 24px);
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--clickable-icon-radius, 5px);
+  background: transparent;
+  /* Match Obsidian's native block edit action (--embed-action-color) and the
+     note body text instead of the dimmer generic --icon-color. */
+  color: var(--text-normal);
+  opacity: 0.35;
+  cursor: pointer;
+  transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.callout:hover > .callout-title .cl-inline-edit,
+.callout-title:hover > .cl-inline-edit,
+.cl-inline-edit:focus-visible {
+  opacity: 1;
+}
+
+.cl-inline-edit:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+/* In Live Preview, pair the plugin action with Obsidian's native <> block editor. */
+.embed-actions .cl-inline-edit-in-actions {
+  margin-inline-start: 4px;
+  opacity: 0.65;
+}
+
+.cm-embed-block:hover .embed-actions .cl-inline-edit-in-actions,
+.embed-actions .cl-inline-edit-in-actions:focus-visible {
+  opacity: 1;
+}
+
+.cl-inline-edit svg,
+.cl-inline-edit:hover svg,
+.cl-inline-edit:focus-visible svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+  /* Do not inherit .clickable-icon's 0.85 svg opacity: the button's own
+     opacity already controls the idle/hover visibility. */
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .cl-inline-edit {
+    opacity: 0.7;
+  }
+}
+
+@media (max-height: 760px) {
+  .callout-composer-modal {
+    height: calc(100dvh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .cl-toolbar {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .cl-panel-header {
+    min-height: 36px;
+  }
+
+  .cl-footer {
+    min-height: 50px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .cl-body-textarea {
+    min-height: 110px;
+  }
+}
+
+@media (max-width: 820px) {
+  .callout-composer-modal {
+    width: 96vw;
+    max-width: 96vw;
+  }
+
+  .callout-composer-modal {
+    height: calc(100dvh - 28px);
+    max-height: calc(100dvh - 28px);
+  }
+
+  .cl-shell {
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  .cl-layout {
+    grid-template-columns: minmax(340px, 0.95fr) minmax(0, 1.25fr);
+  }
+
+  .cl-toolbar {
+    padding: 14px 15px 11px;
+  }
+
+  .cl-details {
+    padding: 15px 14px 20px;
+  }
+
+  .cl-tree-row {
+    margin-left: calc(var(--cl-depth) * 10px);
+  }
+
+  .cl-tree-toolbar {
+    flex: 0 0 38px;
+    height: 38px;
+    gap: 3px;
+    padding: 0 6px;
+  }
+
+  .cl-tree-toolbar .cl-icon-action {
+    width: 26px;
+    height: 26px;
+  }
+
+  .cl-footer {
+    align-items: center;
+    flex-direction: row;
+    padding: 8px 12px;
+  }
+
+  .cl-footer-actions {
+    width: auto;
+  }
+
+  .cl-footer-actions .cl-button {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .cl-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cl-tree-panel {
+    max-height: 34vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--background-modifier-border);
+  }
+
+  .cl-tree {
+    padding: 8px;
+  }
+
+  .cl-type-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+
+
+/* Settings layout */
+.cl-settings-root {
+  padding-bottom: 24px;
+}
+
+.cl-settings-section {
+  margin: 0;
+  padding: 24px 0 12px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.cl-settings-root > .cl-settings-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.cl-settings-section-header {
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.cl-settings-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--font-ui-small);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cl-settings-section-desc {
+  margin: 4px 0 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  line-height: 1.45;
+}
+
+.cl-settings-section-body {
+  padding: 0;
+  min-width: 0;
+}
+
+.cl-settings-section-body > .setting-item {
+  box-sizing: border-box;
+  align-items: center;
+  margin: 0 0 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--background-secondary);
+}
+
+.cl-settings-section-body > .setting-item:last-child {
+  margin-bottom: 0;
+}
+
+.cl-settings-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.cl-settings-inline > .setting-item {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex: 1 1 170px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--background-secondary);
+}
+
+.cl-settings-inline > .setting-item .setting-item-info {
+  min-width: 0;
+  flex: 0 0 auto;
+  padding-right: 26px;
+}
+
+.cl-settings-inline > .setting-item .setting-item-name {
+  font-size: var(--font-ui-small);
+  line-height: 1.3;
+}
+
+.cl-settings-inline > .setting-item .setting-item-description {
+  font-size: var(--font-ui-smaller);
+  line-height: 1.35;
+}
+
+.cl-settings-inline > .setting-item .setting-item-control {
+  width: 100%;
+  margin-left: 0;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cl-settings-inline > .setting-item .setting-item-control > .clickable-icon {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  margin: 0;
+}
+
+.cl-settings-inline > .setting-item .cl-setting-icon-preview {
+  margin-left: 0;
+}
+
+.cl-settings-inline > .setting-item.cl-setting-inline-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-right: 36px;
+}
+
+.cl-settings-inline > .setting-item.cl-setting-inline-row .setting-item-info {
+  flex: 1 1 auto;
+  padding-right: 0;
+}
+
+.cl-settings-inline > .setting-item.cl-setting-inline-row .setting-item-control {
+  width: auto;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+}
+
+.cl-settings-inline-divider {
+  flex-basis: 100%;
+  height: 1px;
+  background: var(--background-modifier-border);
+  margin: 2px 0;
+}
+
+.cl-settings-inline-subtitle {
+  flex-basis: 100%;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.cl-settings-inline .cl-inline-group {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cl-settings-inline .cl-inline-group > .setting-item {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 34px 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--background-secondary);
+}
+
+.cl-settings-inline .cl-inline-group > .setting-item .setting-item-info {
+  min-width: max-content;
+  flex: 1 1 auto;
+  padding-right: 0;
+}
+
+.cl-settings-inline .cl-inline-group > .setting-item .setting-item-name {
+  font-size: var(--font-ui-small);
+  line-height: 1.3;
+}
+
+.cl-settings-inline .cl-inline-group > .setting-item .setting-item-control {
+  width: auto;
+  margin-left: 0;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.cl-settings-inline .cl-inline-group > .setting-item .setting-item-control > .clickable-icon {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  margin: 0;
+}
+
+.cl-settings-inline .cl-inline-group > .setting-item.cl-setting-center-control .setting-item-info,
+.cl-settings-inline > .setting-item.cl-setting-center-control .setting-item-info {
+  flex: 0 1 auto;
+}
+
+.cl-settings-inline .cl-inline-group > .setting-item.cl-setting-center-control .setting-item-control,
+.cl-settings-inline > .setting-item.cl-setting-center-control .setting-item-control {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.cl-settings-details-hint {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.cl-setting-no-name .setting-item-info {
+  flex: 0 0 auto !important;
+  padding-right: 0 !important;
+}
+
+.cl-setting-no-name .setting-item-name {
+  display: inline-flex;
+  align-items: center;
+}
+
+.cl-setting-info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 4px;
+  color: var(--text-muted);
+  vertical-align: middle;
+  cursor: help;
+}
+.cl-setting-info-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 560px) {
+  .cl-settings-inline > .setting-item {
+    flex-basis: 100%;
+  }
+  .cl-settings-inline .cl-inline-group {
+    flex-wrap: wrap;
+  }
+  .cl-inline-group > .setting-item {
+    flex-basis: 100%;
+  }
+}
+
+.cl-settings-details {
+  margin-top: 2px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.cl-settings-details-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  font-weight: 600;
+}
+
+.cl-settings-details-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cl-settings-details-count {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.cl-settings-details-chevron {
+  margin-left: auto;
+  color: var(--text-faint);
+  transition: transform 120ms ease;
+}
+
+.cl-settings-details[open] .cl-settings-details-chevron {
+  transform: rotate(180deg);
+}
+
+.cl-settings-details-summary .cl-settings-details-reset {
+  display: inline-flex;
+  width: auto;
+  height: 20px;
+  flex: 0 0 auto;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.cl-settings-details-summary .cl-settings-details-reset:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.cl-settings-details-summary .cl-settings-details-reset:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--background-modifier-border-focus);
+}
+
+.cl-settings-details-summary .cl-settings-details-reset-glyph svg {
+  width: 13px;
+  height: 13px;
+}
+
+.cl-settings-details-summary .cl-settings-details-reset-scope {
+  opacity: 0.65;
+}
+
+.cl-settings-details-summary .cl-settings-details-reset-scope svg {
+  width: 11px;
+  height: 11px;
+}
+
+.cl-settings-details-body {
+  padding: 0 0 12px;
+  min-width: 0;
+}
+
+/* Custom callout type select: colored icon + type name only. */
+.cl-setting-type-select {
+  position: relative;
+  flex: 0 1 170px;
+  width: 170px;
+  min-width: 140px;
+}
+.cl-setting-type-current {
+  display: flex;
+  width: 100%;
+  min-height: 28px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary-alt);
+  color: var(--text-normal);
+  text-align: left;
+  cursor: pointer;
+}
+.cl-setting-type-current:hover:not(:disabled) {
+  background: var(--background-modifier-hover);
+}
+.cl-setting-type-current:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cl-setting-type-current-icon {
+  display: flex;
+  flex: 0 0 14px;
+  color: color-mix(in srgb, var(--cl-type-color, var(--interactive-accent)) 80%, var(--text-normal));
+}
+.cl-setting-type-current-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.cl-setting-type-current-label {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  font-size: var(--font-ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-setting-type-current-chevron {
+  display: flex;
+  flex: 0 0 auto;
+  color: var(--text-faint);
+}
+.cl-setting-type-current-chevron svg {
+  width: 13px;
+  height: 13px;
+}
+.cl-setting-type-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 200px;
+  padding: 5px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  box-shadow: 0 8px 24px var(--background-modifier-box-shadow);
+}
+.cl-setting-type-search {
+  margin-bottom: 5px;
+}
+.cl-setting-type-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 240px;
+  overflow: auto;
+}
+.cl-setting-type-option {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-normal);
+  text-align: left;
+  cursor: pointer;
+}
+.cl-setting-type-option:hover,
+.cl-setting-type-option.is-selected {
+  border-color: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
+}
+.cl-setting-type-option-icon {
+  display: flex;
+  flex: 0 0 14px;
+  color: color-mix(in srgb, var(--cl-type-color, var(--interactive-accent)) 80%, var(--text-normal));
+}
+.cl-setting-type-option-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.cl-setting-type-option-name {
+  overflow: hidden;
+  min-width: 0;
+  font-size: var(--font-ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-setting-type-empty {
+  padding: 8px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+/* Strict two-option icon choice for the inline button order. */
+.cl-order-choice {
+  display: flex;
+  gap: 6px;
+}
+.cl-order-choice-button {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary-alt);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.cl-order-choice-button:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.cl-order-choice-button.is-selected {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+.cl-order-glyph {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+}
+.cl-order-glyph svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cl-setting-reset-all {
+  padding: 12px 0 0;
+}
+
+.cl-setting-reset-all .setting-item-info {
+  margin-right: 16px;
+}
+
+.cl-setting-reset-all .setting-item-control button {
+  box-shadow: none;
+}
+
+/* Text insertion point before the first item in the body sequence. */
+.cl-sequence-insert {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cl-sequence-insert-start {
+  justify-content: flex-start;
+  margin: 0 0 10px;
+}
+
+.cl-sequence-insert-between {
+  justify-content: flex-start;
+  margin: 10px 0;
+}
+
+.cl-sequence-insert-end {
+  justify-content: flex-start;
+  margin: 10px 0 0;
+}
+
+.cl-empty-body-actions {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.cl-insert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cl-small-secondary {
+  opacity: 0.9;
+}
+
+.cl-table-fragment .cl-fragment-title {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.cl-table-preview {
+  width: fit-content;
+  max-width: 100%;
+  max-height: 320px;
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.cl-table-preview .cl-table-preview-grid {
+  display: table;
+  width: max-content;
+  min-width: 0;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+/* The content-list table preview sits on --background-secondary, where the
+   default 1px border almost disappears. Make only this preview's grid a bit
+   thicker and brighter; the full note preview keeps the native table look. */
+.cl-table-preview .cl-table-preview-grid th,
+.cl-table-preview .cl-table-preview-grid td {
+  border: 1.5px solid var(--background-modifier-border-hover, var(--background-modifier-border)) !important;
+  padding: 6px 10px;
+  vertical-align: top;
+  border-radius: 0 !important;
+  background: var(--background-primary) !important;
+  color: var(--text-normal);
+  line-height: 1.4;
+  min-width: 48px;
+}
+
+.cl-table-preview .cl-table-preview-grid td {
+  background: transparent !important;
+}
+
+.cl-table-preview .cl-table-preview-grid thead th {
+  background: transparent !important;
+  font-weight: 650;
+}
+
+.cl-table-preview .cl-table-preview-grid p {
+  margin: 0;
+}
+
+.cl-table-modal {
+  width: min(780px, 94vw);
+  max-width: 94vw;
+}
+
+.cl-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin-bottom: 10px;
+  overflow: visible;
+  padding-bottom: 0;
+}
+
+.cl-table-toolbar-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.cl-table-toolbar.is-text .cl-table-toolbar-group {
+  gap: 4px 6px;
+}
+
+.cl-table-toolbar:not(.is-text) .cl-table-toolbar-group + .cl-table-toolbar-group {
+  padding-left: 10px;
+  border-left: 1px solid var(--background-modifier-border);
+}
+
+.cl-table-grid-wrap {
+  --cl-table-header-bg: color-mix(in srgb, var(--background-primary) 92%, var(--text-normal) 8%);
+  width: fit-content;
+  max-width: 100%;
+  max-height: min(62vh, 560px);
+  box-sizing: border-box;
+  padding: 8px;
+  overflow: auto;
+  border: 0;
+  border-radius: 8px;
+  background: var(--background-primary);
+}
+
+.cl-table-grid {
+  display: table;
+  width: max-content;
+  min-width: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.cl-table-grid th,
+.cl-table-grid td {
+  border: 1px solid var(--background-modifier-border);
+  padding: 0;
+  min-width: 0;
+  background: var(--background-primary) !important;
+  border-radius: 0 !important;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.cl-table-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--cl-table-header-bg) !important;
+  border-radius: 0 !important;
+}
+
+.cl-table-cell.is-selected {
+  background: color-mix(in srgb, var(--interactive-accent) 16%, var(--background-primary)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+}
+
+.cl-table-grid input.cl-table-cell-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 0 !important;
+  padding: 6px 10px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-normal);
+  font: inherit;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+.cl-table-grid thead input.cl-table-cell-input {
+  font-weight: 650;
+}
+
+.cl-table-grid input.cl-table-cell-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+  outline-offset: -2px;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.cl-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cl-modal-actions-centered {
+  justify-content: center;
+}
+
+
+
+/* Keep the native fold control beside the callout heading. */
+.callout-title > .callout-fold {
+  flex: 0 0 auto;
+  margin-inline-start: 0;
+}
+.callout-title > .cl-inline-edit:not(.cl-inline-edit-in-actions) {
+  margin-inline-start: auto;
+}
+
+/* v0.9.0: compact move-mode and structural history controls */
+.cl-tree-toolbar .cl-mode-toggle {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+.cl-tree-toolbar .cl-icon-action:disabled {
+  opacity: 0.3;
+}
+
+.cl-setting-icon-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 8px;
+  color: var(--text-normal);
+}
+.cl-setting-icon-preview svg {
+  width: 18px;
+  height: 18px;
+}
+
+
+.cl-icon-picker-modal {
+  width: min(680px, 90vw);
+}
+.cl-icon-picker-search {
+  width: 100%;
+  margin: 0 0 12px;
+}
+.cl-icon-picker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 40px);
+  grid-auto-rows: 40px;
+  gap: 6px;
+  max-height: min(60vh, 560px);
+  overflow: auto;
+  padding: 2px;
+}
+.cl-icon-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 7px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  text-align: left;
+  cursor: pointer;
+}
+.cl-icon-picker-item:hover,
+.cl-icon-picker-item.is-selected {
+  border-color: var(--interactive-accent);
+  background: var(--background-modifier-hover);
+}
+.cl-icon-picker-glyph {
+  display: inline-flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+}
+.cl-icon-picker-glyph svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Paragraph-aware tree, contextual toolbar and formatting */
+.cl-tree-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cl-tree-header-actions .cl-small-button {
+  padding: 4px 8px;
+  font-size: 0.65rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cl-tree-toggle {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 24px;
+  height: 34px;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-left: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--cl-chevron-bg);
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 1;
+}
+.cl-tree-toggle::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0 -6px -4px;
+  z-index: -1;
+  border-radius: 8px 0 0 8px;
+  background: var(--cl-chevron-bg);
+}
+.cl-tree-row.is-selected .cl-tree-toggle {
+  background: var(--cl-chevron-bg);
+}
+.cl-tree-toggle:hover,
+.cl-tree-row.is-selected .cl-tree-toggle:hover {
+  background: var(--cl-chevron-bg-hover);
+  color: var(--text-normal);
+  opacity: 1;
+}
+.cl-tree-toggle:hover::before,
+.cl-tree-row.is-selected .cl-tree-toggle:hover::before {
+  background: var(--cl-chevron-bg-hover);
+}
+.cl-tree-toggle svg {
+  width: 13px;
+  height: 13px;
+}
+
+.cl-tree-children.is-collapsed {
+  display: none;
+}
+
+.cl-paragraph-strip {
+  display: flex;
+  gap: 6px;
+  margin: -2px 0 9px calc(var(--cl-depth) * 18px + 14px);
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.cl-paragraph-chip {
+  display: inline-flex;
+  height: 26px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  background: var(--background-primary);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.7rem;
+}
+.cl-paragraph-chip:hover,
+.cl-paragraph-chip.is-active,
+.cl-paragraph-chip.is-multi-selected {
+  border-color: var(--interactive-accent);
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.cl-paragraph-chip.is-multi-selected {
+  background: var(--cl-multi-bg, var(--background-modifier-hover));
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+.cl-paragraph-chip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cl-paragraph-chip-icon svg {
+  width: 12px;
+  height: 12px;
+}
+.cl-paragraph-chip-number {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.cl-tree-select .cl-paragraph-chip {
+  height: 20px;
+  padding: 0 6px;
+  cursor: default;
+}
+
+/* Badges are content items that point at a nested callout. */
+.cl-paragraph-chip-callout {
+  border-left: 3px solid var(--cl-type-color, var(--interactive-accent));
+  padding-left: 6px;
+}
+.cl-paragraph-chip-callout .cl-paragraph-chip-icon {
+  color: color-mix(in srgb, var(--cl-type-color, var(--interactive-accent)) 40%, var(--text-normal));
+}
+
+.cl-body-fragment.is-active,
+.cl-child-reference.is-active {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--interactive-accent) 30%, transparent);
+}
+.cl-body-fragment.is-multi-selected {
+  border-color: var(--interactive-accent);
+  background: var(--cl-multi-bg, var(--background-secondary));
+}
+
+.callout-composer-preview-modal {
+  width: min(860px, 92vw);
+  height: min(760px, calc(100dvh - 48px));
+}
+.cl-preview-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 18px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary);
+}
+
+.cl-preview-content.markdown-reading-view table {
+  display: table;
+  width: max-content;
+  min-width: 0;
+  margin: 8px 0;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.cl-preview-content.markdown-reading-view th,
+.cl-preview-content.markdown-reading-view td {
+  border: 1px solid var(--background-modifier-border) !important;
+  padding: 6px 10px;
+  vertical-align: top;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.cl-preview-content.markdown-reading-view thead th {
+  background: transparent !important;
+  font-weight: 650;
+}
+.cl-alias-input {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.cl-image-suggest-modal {
+  width: min(560px, 92vw);
+}
+.cl-image-suggest-modal .modal-content {
+  min-width: 0;
+  overflow-x: hidden;
+}
+.cl-image-suggest-search {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 10px;
+}
+.cl-image-suggest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 60vh;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.cl-image-suggest-item {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  height: 68px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  text-align: left;
+  cursor: pointer;
+}
+.cl-image-suggest-item:hover {
+  background: var(--background-modifier-hover);
+}
+.cl-image-suggest-thumb {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  background: var(--background-secondary);
+  object-fit: cover;
+}
+.cl-image-suggest-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 1.3;
+  text-align: left;
+}
+.cl-image-suggest-name {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--text-normal);
+  font-weight: 600;
+  word-break: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cl-image-suggest-empty {
+  padding: 16px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.cl-format-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary-alt);
+}
+.cl-format-setting-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  background: var(--background-primary);
+}
+.cl-format-setting-toggle {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.cl-format-setting-icon {
+  display: inline-flex;
+  width: 18px;
+  align-items: center;
+  justify-content: center;
+}
+.cl-format-setting-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.cl-drag-handle {
+  display: inline-flex;
+  flex: 0 0 16px;
+  width: 16px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-faint);
+  cursor: grab;
+  font-size: 0.9em;
+  user-select: none;
+}
+.cl-drag-handle.is-disabled {
+  visibility: hidden;
+}
+.cl-drag-handle:active {
+  cursor: grabbing;
+}
+.cl-format-setting-row.is-dragging,
+.cl-custom-group-row.is-dragging {
+  opacity: 0.45;
+}
+.cl-format-setting-row.is-drag-over,
+.cl-custom-group-row.is-drag-over {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+
+/* Match the normal settings rows: text on the left, controls on the right.
+   The row wraps only when the text area would otherwise become too narrow. */
+.cl-setting-excluded-types,
+.cl-setting-favorite-types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 16px;
+}
+.cl-setting-excluded-types .setting-item-info,
+.cl-setting-favorite-types .setting-item-info {
+  min-width: 0;
+  flex: 1 1 180px;
+  align-self: flex-start;
+}
+.cl-setting-excluded-types .setting-item-control,
+.cl-setting-favorite-types .setting-item-control {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 520px;
+  margin-left: 0;
+  align-items: flex-start;
+}
+
+.cl-excluded-types-control,
+.cl-favorite-types-control {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  max-width: none;
+}
+.cl-excluded-types-control .cl-excluded-types-input,
+.cl-favorite-types-control .cl-favorite-types-input {
+  flex: 1 1 260px;
+  width: 100%;
+  min-height: 56px;
+  max-height: 180px;
+  padding: 6px 8px;
+  resize: vertical;
+  line-height: 1.4;
+  /* Both lists must stay visually identical, independent of UI scale. */
+  font-size: var(--font-ui-small, 0.85rem) !important;
+}
+.cl-excluded-types-control .cl-setting-type-select,
+.cl-favorite-types-control .cl-setting-type-select {
+  flex: 0 0 auto;
+  width: 148px;
+}
+.cl-excluded-types-control .cl-setting-type-current,
+.cl-favorite-types-control .cl-setting-type-current {
+  width: 100%;
+}
+.cl-setting-excluded-types .setting-item-info,
+.cl-setting-favorite-types .setting-item-info {
+  align-self: center;
+}
+.cl-setting-excluded-types .setting-item-control,
+.cl-setting-favorite-types .setting-item-control {
+  align-items: flex-start;
+}
+
+.cl-custom-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary-alt);
+}
+.cl-custom-actions-empty {
+  padding: 6px 2px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.cl-custom-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  background: var(--background-primary);
+}
+.cl-custom-action-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.cl-custom-action-name {
+  overflow: hidden;
+  color: var(--text-normal);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-custom-action-desc {
+  color: var(--text-faint);
+  font-size: 0.75em;
+}
+.cl-small-icon-button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+}
+.cl-small-icon-button:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.cl-small-icon-button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cl-format-icon-grid-menu {
+  position: fixed;
+  z-index: calc(var(--layer-modal, 100) + 1);
+  display: grid;
+  grid-template-columns: repeat(5, 34px);
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary-alt);
+  box-shadow: 0 4px 14px var(--background-modifier-box-shadow);
+}
+
+.cl-format-icon-grid-item {
+  display: flex;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.cl-format-icon-grid-item:hover,
+.cl-format-icon-grid-item:focus-visible {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.cl-format-icon-grid-item.is-disabled,
+.cl-format-icon-grid-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cl-format-icon-grid-item.is-disabled:hover,
+.cl-format-icon-grid-item:disabled:hover {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.cl-format-icon-grid-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cl-format-icon-grid-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.cl-format-icon-grid-menu.is-group {
+  row-gap: 6px;
+}
+
+.cl-format-icon-grid-head {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 2px 4px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.cl-format-icon-grid-title {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.8em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-format-icon-grid-back {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.8em;
+}
+
+.cl-format-icon-grid-back:hover,
+.cl-format-icon-grid-back:focus-visible {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.cl-custom-field-label {
+  margin: 10px 0 4px;
+  color: var(--text-muted);
+  font-size: 0.8em;
+}
+.cl-custom-input,
+.cl-custom-select,
+.cl-custom-textarea {
+  width: 100%;
+}
+.cl-custom-textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+.cl-custom-icon-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cl-custom-icon-button {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  cursor: pointer;
+}
+.cl-custom-icon-button:hover {
+  background: var(--background-modifier-hover);
+}
+.cl-custom-icon-button svg {
+  width: 16px;
+  height: 16px;
+}
+.cl-custom-field-hint {
+  color: var(--text-faint);
+  font-size: 0.8em;
+}
+.cl-custom-fields-section.is-hidden {
+  display: none;
+}
+.cl-custom-preview {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-family: var(--font-monospace);
+  font-size: 0.8em;
+  white-space: pre-wrap;
+}
+.cl-custom-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  margin-top: 6px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+}
+.cl-custom-group-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.cl-custom-group-row:hover {
+  background: var(--background-modifier-hover);
+}
+.cl-custom-group-row.is-selected {
+  background: var(--background-modifier-hover);
+}
+.cl-custom-group-label {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.cl-custom-group-label > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-date-time-modal {
+  width: 280px;
+  max-width: 92vw;
+}
+.cl-date-time-modal .cl-custom-input {
+  font-size: 1.05em;
+  padding: 6px 8px;
+}
+.cl-date-time-preview {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.85em;
+}
+.cl-format-color-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cl-color-dot, var(--text-muted));
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border);
+}
+.cl-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Pick the destination callout directly in the tree. */
+.cl-content-toolbar.is-move-mode {
+  border-bottom-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 14%, var(--background-primary-alt));
+}
+.cl-content-toolbar.is-move-mode .cl-content-toolbar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cl-content-toolbar .cl-icon-action[aria-pressed="true"] {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+.cl-tree.is-content-move-mode .cl-tree-row {
+  cursor: pointer;
+}
+.cl-tree.is-content-move-mode .cl-tree-row.is-move-target {
+  border-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 12%, var(--background-primary));
+  opacity: 1;
+}
+.cl-tree.is-content-move-mode .cl-tree-row.is-move-target:hover {
+  background: color-mix(in srgb, var(--interactive-accent) 24%, var(--background-primary));
+}
+.cl-tree.is-content-move-mode .cl-tree-row.is-move-source {
+  opacity: 0.32;
+}
+.cl-tree.is-content-move-mode .cl-tree-row.is-move-target .cl-tree-name::after {
+  content: ' ←';
+  color: var(--interactive-accent);
+}
+
+/* Merge mode: the explicit action dims every non-text block of the selected
+   callout in both the tree badges and the content cards. The cards stay in
+   place; pointer events are disabled only while the mode is active. */
+.cl-content-toolbar.is-merge-mode {
+  border-bottom-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 12%, var(--background-primary-alt));
+}
+.cl-content-toolbar.is-merge-mode .cl-content-toolbar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.cl-content-toolbar .cl-merge-confirm:not(:disabled) {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+.cl-tree.is-merge-mode .cl-tree-row.is-merge-owner {
+  border-color: color-mix(in srgb, var(--interactive-accent) 55%, var(--background-modifier-border));
+}
+.cl-tree.is-merge-mode .cl-paragraph-chip.is-merge-disabled,
+.cl-body-fragment.is-merge-disabled,
+.cl-child-reference.is-merge-disabled {
+  opacity: 0.35;
+  filter: grayscale(0.45);
+  pointer-events: none;
+}
+.cl-tree.is-merge-mode .cl-paragraph-chip.is-merge-disabled {
+  cursor: default;
+}
+.cl-merge-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 16px;
+  margin-left: 2px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+  color: var(--interactive-accent);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cl-fragment-title .cl-merge-order {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* Deletion confirmation: an Obsidian modal using the plugin's own controls
+   instead of the browser's unstyleable window.confirm. */
+.cl-confirm-modal {
+  width: min(360px, calc(100vw - 32px));
+  max-width: 360px;
+}
+.cl-confirm-modal .modal-content {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+.cl-confirm-modal .modal-title {
+  width: 100%;
+  text-align: center;
+}
+.cl-confirm-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 0 4px;
+}
+.cl-confirm-icon {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text-error) 14%, transparent);
+  color: var(--text-error);
+}
+.cl-confirm-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.cl-confirm-message {
+  flex: 0 1 auto;
+  max-width: min(320px, 100%);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small, 0.85rem);
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.cl-confirm-modal .cl-modal-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 16px;
+  gap: 8px;
+}
+.cl-button-danger {
+  background: var(--text-error);
+  color: var(--text-on-accent, white);
+}
+.cl-button-danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+/* Readability: respect Obsidian's UI font scale and keep interactive controls
+   large enough to hit. Contrast is raised only for live (non-disabled) text. */
+.cl-panel-header,
+.cl-count,
+.cl-object-badge,
+.cl-content-toolbar-label,
+.cl-tree-search-count,
+.cl-draft-banner-text {
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller, 0.78rem);
+}
+
+.cl-tree-name,
+.cl-label,
+.cl-type-option-name,
+.cl-favorite-type-name,
+.cl-paragraph-chip,
+.cl-small-button,
+.cl-input,
+.cl-textarea {
+  font-size: var(--font-ui-small, 0.85rem);
+}
+
+.cl-icon-action,
+.cl-fold-button,
+.cl-type-favorite,
+.cl-tree-search .cl-icon-action,
+.cl-content-toolbar .cl-icon-action {
+  min-width: 24px;
+  min-height: 24px;
+}
+.cl-icon-action:not(:disabled),
+.cl-fold-button,
+.cl-type-favorite,
+.cl-small-button,
+.cl-type-option,
+.cl-tree-row,
+.cl-paragraph-chip {
+  color: var(--text-normal);
+}
+
+.cl-tree-row:focus-visible,
+.cl-paragraph-chip:focus-visible,
+.cl-icon-action:focus-visible,
+.cl-small-button:focus-visible,
+.cl-type-option:focus-visible,
+.cl-type-favorite:focus-visible,
+.cl-tree-search-input:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------
+   Search highlighting. The accent comes from the callout's own type
+   colour, boosted toward the text colour so muted/grey types stay
+   visible. Declared on the marked elements so var(--cl-type-color) is
+   resolved there. The type-colour stripe on tree rows and nested
+   callout references is never overwritten by the search marker.
+   ------------------------------------------------------------------ */
+.callout-composer-modal :is(.cl-tree-row, .cl-child-reference, .cl-paragraph-chip, .cl-body-fragment) {
+  --cl-search-line: color-mix(in srgb, var(--cl-type-color, var(--interactive-accent)) 70%, var(--text-normal));
+  --cl-search-tint: color-mix(in srgb, var(--cl-search-line) var(--cl-search-tint-mix, 14%), var(--cl-search-bg-base, var(--background-primary)));
+  --cl-search-tint-strong: color-mix(in srgb, var(--cl-search-line) var(--cl-search-tint-strong-mix, 24%), var(--cl-search-bg-base, var(--background-primary)));
+  --cl-search-term-bg: color-mix(in srgb, var(--cl-search-line) var(--cl-search-term-mix, 36%), var(--cl-search-bg-base, var(--background-primary)));
+}
+
+.callout-composer-modal .cl-tree-row.cl-search-match,
+.callout-composer-modal .cl-child-reference.cl-search-match {
+  border-left-color: var(--cl-type-color, var(--interactive-accent));
+  background: var(--cl-search-tint);
+  box-shadow: inset 0 0 0 1px var(--cl-search-line);
+  color: var(--text-normal);
+}
+
+/* Content badges and content cards keep their own background: search is
+   marked with the border line only, so tints never stack on each other. */
+.callout-composer-modal .cl-paragraph-chip.cl-search-match,
+.callout-composer-modal .cl-body-fragment.cl-search-match {
+  border-color: var(--cl-search-line);
+  color: var(--text-normal);
+}
+
+.callout-composer-modal .cl-tree-row.cl-search-active,
+.callout-composer-modal .cl-child-reference.cl-search-active {
+  border-left-color: var(--cl-type-color, var(--interactive-accent));
+  background: var(--cl-search-tint-strong);
+  box-shadow: inset 0 0 0 2px var(--cl-search-line);
+  color: var(--text-normal);
+}
+
+.callout-composer-modal .cl-paragraph-chip.cl-search-active,
+.callout-composer-modal .cl-body-fragment.cl-search-active {
+  border-color: var(--cl-search-line);
+  box-shadow: inset 0 0 0 1px var(--cl-search-line);
+  color: var(--text-normal);
+}
+
+/* The snippet itself stays transparent so the word highlight is the only
+   coloured background inside an already marked block. */
+.callout-composer-modal :is(.cl-search-match, .cl-search-active) .cl-search-snippet {
+  padding: 0;
+  background: transparent;
+  color: var(--text-normal);
+}
+
+.callout-composer-modal .cl-tree-row.cl-search-active .cl-tree-name,
+.callout-composer-modal .cl-child-reference.cl-search-active .cl-child-reference-text,
+.callout-composer-modal .cl-body-fragment.cl-search-active .cl-fragment-title {
+  font-weight: 700;
+}
+
+.cl-search-term {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: var(--cl-search-term-bg, color-mix(in srgb, var(--interactive-accent) 35%, var(--background-primary)));
+  color: var(--text-normal);
+  font-weight: 700;
+}
+
+.cl-search-snippet {
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--cl-search-tint, var(--background-modifier-hover));
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller, 0.75rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-tree-type-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 96px;
+  overflow: hidden;
+  padding: 1px 5px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller, 0.72rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Favorites are the first group inside the type dropdown. Both groups keep
+   a fixed total height so toggling a star never resizes or moves the menu. */
+.cl-type-options-floating .cl-type-lists {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  height: min(360px, calc(100vh - 150px));
+  min-height: 200px;
+}
+
+.cl-type-group {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* Favorites must keep their content height: shrinking this group was what
+   collapsed the list to a thin strip when the "all types" list was long. */
+.cl-type-group.cl-type-favorites {
+  flex: 0 0 auto;
+  max-height: 50%;
+}
+
+/* With no favorites the list itself is invisible, but its heading stays and
+   the reserved row keeps the list below from changing its scroll viewport. */
+.cl-type-group.cl-type-favorites.is-empty {
+  pointer-events: none;
+}
+
+.cl-type-options-floating .cl-type-option-row {
+  box-sizing: border-box;
+  height: 32px;
+}
+
+.cl-type-group.cl-type-favorites.is-empty .cl-type-list {
+  visibility: hidden;
+  min-height: 32px;
+}
+
+.cl-type-group.cl-type-others {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.cl-type-group-label {
+  padding: 2px 4px 5px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cl-type-options-floating .cl-type-group .cl-type-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.cl-type-lists .cl-type-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background-secondary);
+}
+
+
+.cl-merge-undo-notice {
+  margin-left: 8px;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+
+/* Group entries: one look for the list menu and the icon grid */
+/* Same glyph, size and colour in the list and in the grid */
+.cl-format-group-entry.cl-gs-marker::after {
+  content: '\203A';
+  font-family: var(--font-interface);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--text-muted);
+}
+.menu-item.cl-format-group-entry.cl-gs-marker::after {
+  margin-left: auto;
+  padding-left: 12px;
+}
+.cl-format-icon-grid-item.cl-gs-marker { position: relative; }
+.cl-format-icon-grid-item.cl-gs-marker::after {
+  position: absolute;
+  right: 3px;
+  bottom: 0;
+}
+.cl-format-group-entry.cl-gs-accent,
+.cl-format-group-entry.cl-gs-accent .menu-item-icon,
+.cl-format-group-entry.cl-gs-accent .cl-format-icon-grid-icon {
+  color: var(--interactive-accent);
+}
+.cl-format-group-entry.cl-gs-outline {
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border-hover);
+  border-radius: 6px;
+}
+.cl-custom-actions-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
