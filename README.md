@@ -2,8 +2,6 @@
 
 A visual editor for Obsidian callouts. Build a single callout or a whole tree of nested ones with paragraphs, tables, code, and formulas, without typing `>` markers by hand. Callout Composer writes plain Markdown into your note, so the result stays editable by hand.
 
-> **Not in the Obsidian community plugin list yet.** See [Installation](#installation) for two ways to install it today.
-
 ![Creating a callout from selected text](asset/gifs/01-create-callout.gif)
 
 ## Features
