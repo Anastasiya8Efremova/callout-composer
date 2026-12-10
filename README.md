@@ -42,8 +42,6 @@ A callout can hold paragraphs, tables, code, and formulas. Drag blocks to reorde
 
 ## Installation
 
-Callout Composer is not yet available in Obsidian's community plugin browser. Until it is, install it manually or with BRAT.
-
 **Requirements:** Obsidian 1.5.0 or newer, desktop only (Windows, macOS, Linux). Mobile is not supported.
 
 ### Option 1: Install with BRAT (recommended, updates automatically)
