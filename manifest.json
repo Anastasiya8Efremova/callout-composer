@@ -1,7 +1,7 @@
 {
   "id": "callout-composer",
   "name": "Callout Composer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.5.0",
   "description": "Edit nested callouts in a visual editor instead of typing the syntax by hand.",
   "author": "Anasta Efreva",
