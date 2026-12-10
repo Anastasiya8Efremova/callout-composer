@@ -96,9 +96,27 @@ These work inside the composer.
 
 ## Limitations
 
+- This is an early version (0.1.x). Expect rough edges.
 - Desktop only.
 - Callouts with non-standard spacing between `>` markers are left untouched, so their nesting is not broken.
 - If a callout cannot be matched unambiguously (for example, several identical blocks in a list), use **Edit callout at cursor** instead of the edit button.
+
+## Privacy and disclosures
+
+- **No network access.** Callout Composer makes no network requests, collects no telemetry, shows no ads, and needs no account or payment.
+- **Your notes stay in your vault.** The plugin only reads and changes the note you are editing, and only when you save from the composer. It never touches files outside your vault.
+- **Vault file lists.** To power the note picker (`[[`) and the image picker, the plugin lists the notes and image files in your vault. This list is used only inside the picker and is not stored or sent anywhere.
+- **Clipboard.** The plugin reads and writes the system clipboard only when you use its copy and paste buttons in the composer.
+- **Drafts.** Unsaved changes are kept as drafts in `.obsidian/plugins/callout-composer/drafts.json` inside your vault. Drafts older than 7 days are dropped automatically. If that file cannot be written, Obsidian's local storage is used as a fallback.
+- **Free and open source.** Callout Composer is free to use and published under the MIT license.
+
+## About how this plugin was made
+
+Callout Composer was built with the help of AI models ("vibe coding"). I do not fully understand every part of the code, so I test the plugin by using it on real notes. If you find a bug or something that behaves strangely, please report it. Bug reports with a short example note help me the most.
+
+## Feedback and bug reports
+
+Please open an [issue on GitHub](https://github.com/Anastasiya8Efremova/callout-composer/issues). Include your Obsidian version, your operating system, your theme if it is not the default one, and the steps that cause the problem. A screenshot or a small example callout makes it much easier to reproduce.
 
 ## License
 

@@ -496,9 +496,9 @@ function isEnglishUi() {
     if (typeof getLanguage === 'function') return !isRussian(getLanguage());
   } catch (error) { /* fall back to browser locale */ }
   try {
-    const stored = window.localStorage?.getItem('language');
+    const stored = window.moment?.locale?.();
     if (stored) return !isRussian(stored);
-  } catch (error) { /* storage may be unavailable */ }
+  } catch (error) { /* locale may be unavailable */ }
   // Obsidian language is unknown: keep the requested default, English.
   return true;
 }
@@ -11183,9 +11183,9 @@ module.exports = class CalloutComposerPlugin extends Plugin {
     }
     if (!parsed) {
       try {
-        const raw = window.localStorage.getItem('callout-composer-drafts');
+        const raw = this.app.loadLocalStorage?.('callout-composer-drafts');
         if (raw) parsed = JSON.parse(raw);
-      } catch (error) { /* localStorage may be unavailable */ }
+      } catch (error) { /* local storage may be unavailable */ }
     }
     this.drafts = this.normalizeDrafts(parsed);
     return this.drafts;
@@ -11202,12 +11202,12 @@ module.exports = class CalloutComposerPlugin extends Plugin {
     try {
       await this.app.vault.adapter.write(this.getDraftsPath(), payload);
     } catch (error) {
-      try { window.localStorage.setItem('callout-composer-drafts', payload); } catch (fallbackError) { /* storage unavailable */ }
+      try { this.app.saveLocalStorage?.('callout-composer-drafts', payload); } catch (fallbackError) { /* storage unavailable */ }
       if (!this.draftStorageWarningShown) {
         this.draftStorageWarningShown = true;
         new Notice(tr('Не удалось записать черновик в drafts.json. Использовано локальное хранилище Obsidian.'));
       }
-      console.warn('Callout Composer: drafts fallback to localStorage.', error);
+      console.warn('Callout Composer: drafts fallback to Obsidian local storage.', error);
     }
   }
 
